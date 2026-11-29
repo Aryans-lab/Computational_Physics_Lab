@@ -213,3 +213,87 @@ Short, with a result attached, not an idea:
 - **Don't quote ζ_p = 0.943 ± 0.003 again.** Quote ± 0.019, and say it is a
   bootstrap over realisations. The old number is defensible only as a fit
   error, and a referee will find that out.
+
+---
+
+# Part 2 — after the DIY project was submitted (14 Nov 2026)
+
+The project is presented and graded. The question is now only "is there a paper
+here?", so three exploratory sweeps were run against the exact solution. They
+do not support the plan in §4, and it is better to say so.
+
+## What was measured
+
+**Sweep 1 — shock density.** N = 2048, ν = 0.002, T = 2, exact solution, flat
+input spectrum with n_modes = 2 … 128, M = 12:
+
+| n_modes | shocks/box | ζ₃ | ζ₄ |
+|---|---|---|---|
+| 2 | 1.9 | 0.896 | 0.861 |
+| 4 | 2.7 | 0.855 | 0.804 |
+| 8 | 3.9 | 0.958 | 0.970 |
+| 16 | 5.7 | 0.874 | 0.801 |
+| 32 | 7.3 | 0.855 | 0.775 |
+| 64 | 8.4 | 1.026 | 1.064 |
+| 128 | 10.2 | 1.063 | 1.041 |
+
+No trend in the number of shocks. §4 assumed the exponents would climb to
+min(p,1) as the box fills with shocks; they wander instead.
+
+**Sweep 2 — larger scale separation.** N = 8192, ν = 3 × 10⁻⁴, 12 shocks,
+δ = 7.4 dx, spacing = 683 dx (a 1.8-decade inertial range), exact solution:
+ζ₃ = 0.952 ± 0.05, ζ₄ = 0.97 ± 0.10. Consistent with min(p,1), but no better
+than N = 2048.
+
+**Sweep 3 — bootstrap error per family** (300 resamples, M = 12):
+
+| n_modes | ζ₃ | ζ₄ |
+|---|---|---|
+| 2 | 0.896 ± 0.012 | 0.861 ± 0.021 |
+| 8 | 0.958 ± 0.084 | 0.970 ± 0.147 |
+| 32 | 0.855 ± 0.027 | 0.775 ± 0.035 |
+| 64 | 1.026 ± 0.072 | 1.064 ± 0.121 |
+
+## What this means
+
+1. **The error on ζ_p is between 0.01 and 0.15**, depending on the initial
+   condition — not 0.003, and not even a single number. E4's ±0.003 is wrong
+   by one to two orders of magnitude.
+2. **Within a single family the bias is real**: n_modes = 2 gives
+   ζ₃ = 0.896 ± 0.012, which is eight standard errors from 1, using the *exact*
+   solution. That is not noise and it is not the scheme.
+3. **The bias depends on the initial condition**, so ζ_p measured this way is
+   not a universal number in the finite-ν regimes people actually simulate.
+   This is consistent with the spread of exponents reported in the literature,
+   and it is a real question — but answering it is a research programme, not an
+   afternoon.
+
+## Revised assessment
+
+The §4 paper ("how many shocks does a measurement need") is **not supported**:
+there is no shock-density threshold to find. What exists instead is:
+
+- a validated codebase (21 tests, exact oracle, round-off agreement between the
+  from-scratch and numpy paths);
+- a stable Cole–Hopf formulation that keeps working to ν = 10⁻³, where the
+  textbook form underflows (a small but genuine technical contribution);
+- a quantified demonstration that the usual estimator is IC-dependent at fixed
+  (N, ν, T), computed from the exact solution.
+
+That is a good *foundation*. It is not a paper yet, and no amount of writing
+will make it one — the missing piece is a systematic study of the IC
+dependence, which is 6–10 weeks of supervised work.
+
+## So what to submit, now
+
+| route | what is ready | what is missing | time |
+|---|---|---|---|
+| **Software / benchmark paper** (SoftwareX, JOSE) | everything: code, tests, docs, one-command reproduction | a 4-page software description; venue check | 2–4 weeks |
+| **Teaching note** (EJP, AJP) | ν_eff measured, the window trap quantified, the underflow fix | a clean narrative for a non-specialist reader | 4–6 weeks |
+| **Research paper** (§4, revised) | the question and the instrument | the campaign, and an advisor | 6–10 weeks, supervised |
+
+**Recommendation: write the software paper first.** It is the only one where
+the artefacts already exist, it is genuinely peer reviewed, it costs nothing,
+it gives the code a citable DOI, and it does not require you to defend a
+physical claim you have not yet pinned down. The teaching note follows
+naturally, and the research paper follows that — with Basak.
