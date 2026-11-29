@@ -80,7 +80,7 @@ the grid is more viscous than the fluid below $N\approx1024$.
 
 ---
 
-## The five experiments
+## The six experiments
 
 | Script | What it establishes | Figures |
 |---|---|---|
@@ -89,6 +89,24 @@ the grid is more viscous than the fluid below $N\approx1024$.
 | `e3_spectra.py` | The Fourier spectrum of a shock train is $k^{-2}$; viscosity sets only the cut-off, which scales as $1/\nu$. | `fig04` |
 | `e4_structure_functions.py` | For random initial data the flow becomes Burgulence: $\zeta_p=\min(p,1)$, not Kolmogorov's $p/3$. | `fig05` |
 | `e5_grid_viscosity.py` | Grid viscosity is measurable and predictable; on a coarse mesh it dominates the fluid. | `fig06` |
+| `e6_oracle_statistics.py` | The exact solution, pushed through E4's estimator, reproduces E4's exponents exactly — so the deviation from $\min(p,1)$ is a bias of the *measurement*, not of the scheme. | `fig07` |
+
+
+### A correction to how the exponents in §5 are quoted
+
+`e4` reports $\zeta_3 = 0.943 \pm 0.003$. That $\pm$ is the standard error of
+the log–log regression, and it knows nothing about realisation-to-realisation
+variation. A bootstrap over the 24 realisations — the honest error — gives
+$\pm 0.019$ at $p=3$ and $\pm 0.024$ at $p=4$, five to seven times larger.
+
+Worse, `e6` shows the exponents themselves are not converged: at fixed box size
+they move by 0.14 as $\nu$ changes by a factor of eight, and the exact solution
+moves with them. The reason is that `random_ic` puts $a_k = 1/k$, so the box
+contains only about **2.7 shocks**; there is no separation of scales wide enough
+enough to define an inertial range. Quote $\zeta_p$ with its window, its box's
+shock density, and a bootstrap error — or do not quote it.
+
+See `PAPER_PLAN.md` for what would be needed to settle this properly.
 
 ---
 
@@ -97,9 +115,9 @@ the grid is more viscous than the fluid below $N\approx1024$.
 ```bash
 pip install -r requirements.txt
 
-python run_all.py            # all five experiments (~10 min) -> figures/ results/
+python run_all.py            # all six experiments (~22 min) -> figures/ results/
 python run_all.py e2 e5      # a subset
-python tests/test_core.py    # 15 correctness checks
+python tests/test_core.py    # 21 correctness checks
 ```
 
 Every run writes its console output to `results/*.txt` and its numbers to
@@ -121,14 +139,15 @@ project_burgulence/
 │   ├── solvers.py       spectral (Strang + RK4), upwind, Lax–Wendroff, FTCS, Crank–Nicolson
 │   ├── exact.py         Cole–Hopf solution, characteristics, exact tanh shock
 │   ├── diagnostics.py   spectra, structure functions, shock width, fits, block averaging
+│   ├── production.py    numpy-FFT twins of the two reference tools, for ensembles
 │   ├── common.py        paths, initial conditions (myrand!), bookkeeping
 │   └── style.py         one visual identity for all figures
-├── experiments/         e1 … e5, one script per result
+├── experiments/         e1 … e6, one script per result
 ├── figures/             generated, never hand-edited
 ├── results/             console logs and CSV/JSON of every quoted number
 ├── report/              report.pdf (4 pages) + Typst and LaTeX sources + outline
 ├── slides/              slides.pdf (12 slides) + Typst source + HTML/beamer decks
-└── tests/               15 checks (FFT vs DFT, Cole–Hopf residual, conservation, …)
+└── tests/               21 checks (FFT vs DFT, Cole–Hopf residual, conservation, …)
 ```
 
 ### Two pieces of the course library do real work here

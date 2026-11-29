@@ -27,6 +27,8 @@ EXPERIMENTS = [
     ("e3", "experiments/e3_spectra.py", "Energy spectra and the k^-2 law"),
     ("e4", "experiments/e4_structure_functions.py", "Structure functions and exponents"),
     ("e5", "experiments/e5_grid_viscosity.py", "Numerical viscosity of the grid"),
+    ("e6", "experiments/e6_oracle_statistics.py",
+     "Statistics against the exact solution (~12 min)"),
 ]
 
 

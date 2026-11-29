@@ -17,10 +17,14 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "src"))
 sys.path.insert(0, os.path.join(HERE, "..", ".."))
 
+from common import sine_ic
 from fftlib import fft, ifft, dft, PeriodicGrid, fourier_interpolate, dealias_mask
 from solvers import spectral, cn_imex, upwind, lax_wendroff, _cyclic_tridiagonal
 from exact import cole_hopf, tanh_shock, tanh_width, characteristic_shock_time
 from diagnostics import energy_spectrum, shock_width, structure_functions
+from production import (
+    cole_hopf_np, cole_hopf_stable, spectral_np, spectrum_np, band_ic,
+)
 
 
 # ---------------------------------------------------------------- FFT
@@ -156,6 +160,57 @@ def test_structure_function_of_single_mode():
 
 def test_shock_time():
     assert abs(characteristic_shock_time(np.sin, np.linspace(0, 2 * np.pi, 512)) - 1.0) < 1e-3
+
+
+# ---------------------------------------------------------------- production
+# production.py exists only so that ensemble runs are affordable; it is allowed
+# to be fast *because* it is checked against the from-scratch code here.  If
+# any of these fail, no ensemble number in the project may be quoted.
+def test_production_spectral_matches_fftlib():
+    x, u0 = sine_ic(256)
+    a = spectral(u0, 0.01, 0.4, n=256, cfl=0.25)["u_final"]
+    b = spectral_np(u0, 0.01, 0.4, 256, cfl=0.25)
+    assert np.max(np.abs(a - b)) < 1e-10
+
+
+def test_production_cole_hopf_matches_fftlib():
+    x, u0 = sine_ic(256)
+    a = cole_hopf(u0, x, 0.5, 0.01, n_quad=4096)
+    b = cole_hopf_np(u0, 0.5, 0.01, n_quad=4096)
+    assert np.max(np.abs(a - b)) < 1e-10
+
+
+def test_production_spectrum_matches_diagnostics():
+    x, u0 = sine_ic(512)
+    a = energy_spectrum(u0)
+    b = spectrum_np(u0)
+    assert np.max(np.abs(a - b)) < 1e-13
+
+
+def test_cole_hopf_stable_agrees_at_moderate_nu():
+    x, u0 = sine_ic(256)
+    a = cole_hopf_np(u0, 1.0, 0.02, n_quad=4096)
+    b = cole_hopf_stable(u0, 1.0, 0.02, n_quad=4096)
+    assert np.max(np.abs(a - b)) < 1e-9
+
+
+def test_cole_hopf_stable_survives_small_nu():
+    """The whole point of the stable form: nu = 1e-3 must not poison the field."""
+    _, u0 = band_ic(512, 3, n_modes=8, slope=1.0)
+    u = cole_hopf_stable(u0, 2.0, 1e-3, n_quad=4096)
+    assert np.all(np.isfinite(u)), "non-finite values at small nu"
+    assert np.abs(u).max() < 3.0, "field blew up at small nu"
+    # u -> 0 as nu -> 0 only through dissipation at the shocks, so the
+    # amplitude must still be of order the initial rms
+    assert 0.3 * np.sqrt(np.mean(u0 ** 2)) < np.abs(u).max() < 2.0
+
+
+def test_band_ic_is_reproducible_and_normalised():
+    a = band_ic(256, 7, n_modes=16, slope=0.0)[1]
+    b = band_ic(256, 7, n_modes=16, slope=0.0)[1]
+    assert np.max(np.abs(a - b)) == 0.0
+    assert abs(np.sqrt(np.mean(a * a)) - 1.0) < 1e-12
+    assert abs(a.mean()) < 1e-12
 
 
 if __name__ == "__main__":
