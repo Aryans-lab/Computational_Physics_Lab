@@ -1,0 +1,36 @@
+==============================================================================
+E6  Burgulence statistics against the exact oracle
+    N=2048, T=2.0, M=24 realisations per configuration
+==============================================================================
+
+(A) exact solution through E4's estimator (window 30-120 dx)
+    the exact field has no solver error, so anything left over
+    is a property of the measurement
+
+  family  nu      N_sh  delta  spacing   Lambda   zeta_1 zeta_2 zeta_3 zeta_4   geometry window
+  e4     0.0080   2.3   18.0   1016.9     56.6   0.943  1.082  1.064  1.064   90-256
+  e4     0.0040   2.4    8.9    960.0    107.5   0.931  1.025  0.980  0.962   45-256
+  e4     0.0020   2.7    4.5    888.9    199.6   0.924  0.996  0.943  0.918   22-256
+  e4     0.0010   2.7    2.2    888.9    399.7   0.920  0.982  0.924  0.897   11-256
+  broad  0.0020   7.4   11.1    282.8     25.5   0.766  0.954  0.856  0.799   55-85
+
+  E4 (spectral, M=24) vs the exact solution, same window, same ICs:
+     p    E4 measured      exact          difference
+   1.0   0.924 +- 0.002    0.924 +- 0.005    +0.000
+   2.0   0.996 +- 0.001    0.996 +- 0.012    +0.000
+   3.0   0.943 +- 0.003    0.943 +- 0.019    +0.000
+   4.0   0.918 +- 0.004    0.918 +- 0.024    +0.000
+
+(B) discretisations at nu = 0.0020, identical window (E4's)
+
+  case          rel L2     nu_eff/nu   zeta_3  zeta_4   d(zeta_3)
+  exact         4.10e-16       1.00    0.943   0.918   +0.000
+  spectral      8.85e-04       1.00    0.943   0.918   +0.000
+  upwind        3.63e-01      33.02    1.016   1.037   +0.073
+  upwind N/2    8.57e-01      70.15    0.938   0.899   -0.004
+  upwind N/4    1.20e+00      79.11    1.005   1.003   +0.062
+  Lax-Wendroff  2.75e-03       1.05    0.946   0.921   +0.003
+
+wrote figures/fig07_oracle_statistics.{pdf,png}
+
+done in 759 s
